@@ -2,259 +2,600 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Skill Evaluation & Matrix Portal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNO MINDA — Skill Evaluation & Matrix Portal</title>
   <style>
-    html, body { font-family: "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; background: #eff6ff; color: #0f172a; }
-    .brand-grad { background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 60%, #0284c7 100%); }
-    .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 1.25rem; box-shadow: 0 12px 30px -12px rgba(15,23,42,.16); }
-    @media print { .no-print { display: none !important; } }
+    :root {
+      --bg: #eef4ff;
+      --card: #ffffff;
+      --primary: #0b57d0;
+      --primary-dark: #07398a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(160deg, #072963 0%, #0b57d0 45%, #dbeafe 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+      margin-bottom: 16px;
+    }
+    .login-card { max-width: 440px; margin: 36px auto; text-align: center; }
+    .logo-box {
+      width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 18px;
+      background: var(--primary); color: #fff; display: flex; align-items: center;
+      justify-content: center; font-weight: 800; overflow: hidden; border: 2px solid #bfdbfe;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #e2e8f0; padding: 4px; border-radius: 10px; margin: 14px 0; }
+    .role-btn { border: 0; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; background: transparent; color: var(--muted); }
+    .role-btn.active { background: var(--primary); color: #fff; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 10px; font-size: 15px; background: #fff; color: var(--text);
+    }
+    button.btn {
+      width: 100%; padding: 12px 14px; border: 0; border-radius: 10px; font-weight: 700;
+      font-size: 15px; cursor: pointer; background: linear-gradient(90deg, var(--primary-dark), var(--primary)); color: #fff;
+    }
+    button.btn.secondary { background: #e2e8f0; color: var(--text); width: auto; padding: 9px 14px; }
+    button.btn.danger { background: #dc2626; color: #fff; width: auto; padding: 9px 14px; }
+    .msg-err { color: var(--err); font-size: 14px; font-weight: 600; min-height: 20px; margin-top: 8px; }
+    .msg-ok { color: var(--ok); font-size: 14px; font-weight: 600; margin-top: 8px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand-inline { display: flex; align-items: center; gap: 12px; }
+    .brand-inline .logo-box { width: 52px; height: 52px; margin: 0; border-radius: 12px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab { border: 1px solid var(--border); background: #f8fafc; color: var(--text); padding: 9px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #e2e8f0; padding: 9px; text-align: left; }
+    th { background: #f1f5f9; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; background: #dbeafe; color: var(--primary-dark); }
+    .hidden { display: none !important; }
+    .opt-row { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; }
+    .opt-row input { width: auto; margin: 0; }
   </style>
 </head>
-<body class="min-h-dvh flex flex-col">
-  <div id="toast" class="no-print fixed bottom-4 right-4 z-50 space-y-2"></div>
+<body>
+  <div class="wrap">
+    <!-- LOGIN VIEW -->
+    <div id="loginView" class="card login-card">
+      <div class="logo-box" id="loginLogoBox">LOGO</div>
+      <h2 id="loginCompany" style="margin: 4px 0;">UNO MINDA</h2>
+      <div id="loginTagline" style="color: var(--muted); font-size: 14px; margin-bottom: 10px;">Skill Evaluation & Matrix Portal</div>
 
-  <!-- Brand Modal (Admin Only) -->
-  <div id="brand-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
-    <form id="brand-form" class="card max-w-md w-full p-5 space-y-3" enctype="multipart/form-data">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-black text-base">Global Company Branding</h3>
-        <button type="button" id="brand-close" class="text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      <div class="role-switch">
+        <button type="button" class="role-btn" id="roleOperator" onclick="setRole('operator')">Operator</button>
+        <button type="button" class="role-btn active" id="roleAdmin" onclick="setRole('admin')">Admin</button>
       </div>
-      <input name="company_name" id="b-name" required placeholder="Company Name" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-sm font-bold" />
-      <input name="tagline" id="b-tag" required placeholder="Tagline" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-sm font-semibold" />
-      <input type="file" name="logo_file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-blue-700 file:text-white file:font-bold" />
-      <button class="w-full py-2.5 rounded-xl brand-grad text-white text-xs font-extrabold">Save for All Devices</button>
-    </form>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <input id="loginUsername" type="text" placeholder="Username (e.g. admin or OP1)" value="admin" autocomplete="username" required />
+        <input id="loginEmpId" type="text" placeholder="Employee ID (e.g. 37225)" value="37225" required />
+        <input id="loginPassword" type="password" placeholder="Password" value="admin" autocomplete="current-password" required />
+        <button type="submit" class="btn" id="loginBtn">Sign In</button>
+        <div id="loginError" class="msg-err"></div>
+      </form>
+    </div>
+
+    <!-- PORTAL VIEW -->
+    <div id="portalView" class="hidden">
+      <div class="card topbar">
+        <div class="brand-inline">
+          <div class="logo-box" id="topLogoBox">LOGO</div>
+          <div>
+            <div id="topCompany" style="font-weight: 800; font-size: 18px;">UNO MINDA</div>
+            <div id="userMeta" style="font-size: 13px; color: var(--muted);"></div>
+          </div>
+        </div>
+        <button type="button" class="btn danger" onclick="handleLogout()">Logout</button>
+      </div>
+
+      <div class="tabs" id="tabsBar"></div>
+
+      <!-- ADMIN: BRANDING -->
+      <div id="tab-branding" class="card hidden">
+        <h3>Branding & Logo (Synced Across All Devices)</h3>
+        <form id="brandingForm" onsubmit="saveBranding(event)">
+          <div class="grid-2">
+            <div>
+              <label>Company Name</label>
+              <input id="brandName" type="text" required />
+            </div>
+            <div>
+              <label>Tagline</label>
+              <input id="brandTagline" type="text" required />
+            </div>
+          </div>
+          <label>Upload Logo File (PNG/JPG/WEBP/SVG)</label>
+          <input id="brandFile" type="file" accept=".png,.jpg,.jpeg,.webp,.svg" />
+          <label>Or Logo URL (optional)</label>
+          <input id="brandUrl" type="text" placeholder="/uploads/..." />
+          <button type="submit" class="btn">Save Branding</button>
+          <div id="brandMsg" class="msg-ok"></div>
+        </form>
+      </div>
+
+      <!-- ADMIN: PASSWORDS -->
+      <div id="tab-passwords" class="card hidden">
+        <h3>Password Management</h3>
+        <form id="passwordForm" onsubmit="savePassword(event)">
+          <div class="grid-2">
+            <div>
+              <label>Target Role</label>
+              <select id="pwRole" onchange="togglePwUser()">
+                <option value="admin">Admin</option>
+                <option value="operator">Operator</option>
+              </select>
+            </div>
+            <div id="pwUserWrap" class="hidden">
+              <label>Operator Username (e.g. OP1, OP2, or new)</label>
+              <input id="pwUsername" type="text" placeholder="OP1" />
+              <label>Display Name (for new operator)</label>
+              <input id="pwDisplayName" type="text" placeholder="Operator Name" />
+            </div>
+          </div>
+          <label>New Password (min 4 chars)</label>
+          <input id="pwNew" type="password" minlength="4" required />
+          <button type="submit" class="btn">Update Password</button>
+          <div id="pwMsg" class="msg-ok"></div>
+        </form>
+      </div>
+
+      <!-- ADMIN: SETUP (LINES, STATIONS, QUESTIONS) -->
+      <div id="tab-setup" class="card hidden">
+        <div class="grid-2">
+          <div>
+            <h3>Add Line</h3>
+            <form onsubmit="addLine(event)">
+              <input id="lineCode" type="text" placeholder="Code (e.g. L-02)" required />
+              <input id="lineName" type="text" placeholder="Name (e.g. Assembly Line 2)" required />
+              <button type="submit" class="btn">Add Line</button>
+            </form>
+          </div>
+          <div>
+            <h3>Add Station</h3>
+            <form onsubmit="addStation(event)">
+              <select id="stationLineId" required></select>
+              <input id="stationNum" type="text" placeholder="Station No (e.g. ST-3)" required />
+              <input id="stationName" type="text" placeholder="Station Name" required />
+              <button type="submit" class="btn">Add Station</button>
+            </form>
+          </div>
+        </div>
+
+        <hr style="margin: 18px 0; border: 0; border-top: 1px solid #e2e8f0;" />
+        <h3>Add Question (with Optional Image)</h3>
+        <form id="questionForm" onsubmit="addQuestion(event)">
+          <select id="qStationId" required></select>
+          <textarea id="qText" rows="2" placeholder="Question text" required></textarea>
+          <div class="grid-2">
+            <input id="opt0" type="text" placeholder="Option 1" required />
+            <input id="opt1" type="text" placeholder="Option 2" required />
+            <input id="opt2" type="text" placeholder="Option 3" required />
+            <input id="opt3" type="text" placeholder="Option 4" required />
+          </div>
+          <label>Correct Option</label>
+          <select id="qAns">
+            <option value="0">Option 1</option>
+            <option value="1">Option 2</option>
+            <option value="2">Option 3</option>
+            <option value="3">Option 4</option>
+          </select>
+          <label>Question Image (optional)</label>
+          <input id="qImg" type="file" accept=".png,.jpg,.jpeg,.webp,.svg" />
+          <button type="submit" class="btn">Add Question</button>
+          <div id="qMsg" class="msg-ok"></div>
+        </form>
+      </div>
+
+      <!-- ADMIN: MATRIX -->
+      <div id="tab-matrix" class="card hidden">
+        <h3>Skill Matrix</h3>
+        <form onsubmit="saveMatrix(event)" class="grid-2" style="align-items: end;">
+          <select id="mxOperator"></select>
+          <select id="mxStation"></select>
+          <select id="mxLevel">
+            <option value="L1">L1</option>
+            <option value="L2">L2</option>
+            <option value="L3">L3</option>
+            <option value="L4">L4</option>
+          </select>
+          <button type="submit" class="btn">Update Matrix</button>
+        </form>
+        <div style="overflow-x: auto; margin-top: 14px;" id="matrixTableWrap"></div>
+      </div>
+
+      <!-- OPERATOR: QUIZ -->
+      <div id="tab-quiz" class="card hidden">
+        <h3>Skill Evaluation Quiz</h3>
+        <label>Select Station</label>
+        <select id="quizStation" onchange="renderQuizQuestions()"></select>
+        <form id="quizForm" onsubmit="submitQuiz(event)">
+          <div id="quizQuestionsWrap"></div>
+          <button type="submit" class="btn">Submit Evaluation</button>
+          <div id="quizResultBox" class="msg-ok"></div>
+        </form>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="tab-reports" class="card hidden">
+        <h3>Evaluation Reports</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Emp ID</th><th>Operator</th><th>Station</th><th>Score</th><th>Level</th><th>Date</th></tr>
+            </thead>
+            <tbody id="reportsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN: LOGIN LOGS -->
+      <div id="tab-logs" class="card hidden">
+        <h3>Login / Logout Logs</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr><th>Role</th><th>Username</th><th>Emp ID</th><th>Date</th><th>Login</th><th>Logout</th><th>File</th></tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Header -->
-  <header id="hdr" class="no-print hidden sticky top-0 z-40 bg-white border-b-2 border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <img id="hdr-logo" src="" alt="Logo" class="h-10 w-10 rounded-xl object-contain bg-slate-50 border p-1 shrink-0" />
-        <div class="truncate">
-          <div id="hdr-company" class="font-black text-sm truncate">UNO MINDA</div>
-          <div id="hdr-tag" class="text-[11px] text-blue-700 font-semibold truncate">Skill Evaluation &amp; Matrix Portal</div>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-brand" type="button" class="hidden px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Logo &amp; Name</button>
-        <button id="btn-logout" type="button" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Logout</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Login -->
-  <section id="view-login" class="min-h-dvh flex items-center justify-center p-4 brand-grad">
-    <div class="card w-full max-w-md p-6 sm:p-7 space-y-5">
-      <div class="flex flex-col items-center text-center gap-2.5">
-        <div class="w-28 h-28 rounded-2xl bg-slate-50 border-2 border-slate-200 flex items-center justify-center p-2">
-          <img id="login-logo" src="" alt="Logo" class="max-h-full max-w-full object-contain" />
-        </div>
-        <h1 id="login-company" class="font-black text-2xl uppercase tracking-wide">UNO MINDA</h1>
-        <p id="login-tag" class="text-xs font-bold text-blue-700">Skill Evaluation &amp; Matrix Portal</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-        <button id="tab-op" type="button" class="py-2 rounded-lg text-xs font-extrabold bg-blue-700 text-white">Operator</button>
-        <button id="tab-ad" type="button" class="py-2 rounded-lg text-xs font-extrabold text-slate-700">Admin</button>
-      </div>
-
-      <form id="login-form" class="space-y-3">
-        <input id="l-user" required placeholder="Username" class="w-full px-4 py-2.5 rounded-xl border-2 text-sm font-semibold" />
-        <input id="l-emp" required placeholder="Employee ID" class="w-full px-4 py-2.5 rounded-xl border-2 text-sm font-semibold" />
-        <input id="l-pass" type="password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border-2 text-sm font-semibold" />
-        <button class="w-full py-3 rounded-xl brand-grad text-white text-sm font-black">Sign In</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- Admin -->
-  <section id="view-admin" class="hidden max-w-7xl mx-auto w-full p-4 sm:p-6 space-y-4">
-    <div class="flex flex-wrap gap-2 card p-2">
-      <button data-t="matrix" class="atab px-4 py-2 rounded-xl text-xs font-extrabold brand-grad text-white">Matrix</button>
-      <button data-t="setup" class="atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700">Lines &amp; Questions</button>
-      <button data-t="reports" class="atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700">Reports</button>
-      <button data-t="logs" class="atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700">Login Logs</button>
-      <button data-t="security" class="atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700">Passwords</button>
-    </div>
-
-    <div id="p-matrix" class="card p-4 overflow-x-auto"><table class="w-full text-xs"><thead id="m-head" class="brand-grad text-white"></thead><tbody id="m-body" class="divide-y"></tbody></table></div>
-
-    <div id="p-setup" class="hidden grid md:grid-cols-2 gap-4">
-      <form id="q-form" class="card p-4 space-y-2.5" enctype="multipart/form-data">
-        <h3 class="font-black text-sm">Add Question (Server Image)</h3>
-        <select id="q-st" class="w-full px-3 py-2 rounded-xl border-2 text-xs font-bold bg-white"></select>
-        <input id="q-text" required placeholder="Question" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
-        <input type="file" id="q-img" accept="image/*" class="w-full text-xs" />
-        <input id="q-o0" required placeholder="Option A" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
-        <input id="q-o1" required placeholder="Option B" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
-        <input id="q-o2" required placeholder="Option C" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
-        <input id="q-o3" required placeholder="Option D" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
-        <select id="q-ans" class="w-full px-3 py-2 rounded-xl border-2 text-xs bg-white"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
-        <button class="w-full py-2.5 rounded-xl brand-grad text-white text-xs font-extrabold">Save Question</button>
-      </form>
-      <div id="q-list" class="space-y-2"></div>
-    </div>
-
-    <div id="p-reports" class="hidden card p-4 overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-900 text-white"><tr><th class="p-2.5 text-left">ID</th><th class="p-2.5 text-left">Emp ID</th><th class="p-2.5 text-left">Operator</th><th class="p-2.5 text-left">Station</th><th class="p-2.5 text-left">Score</th><th class="p-2.5 text-left">Level</th></tr></thead><tbody id="r-body" class="divide-y"></tbody></table></div>
-
-    <div id="p-logs" class="hidden card p-4 overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-900 text-white"><tr><th class="p-2.5 text-left">Role</th><th class="p-2.5 text-left">User</th><th class="p-2.5 text-left">Emp ID</th><th class="p-2.5 text-left">Date</th><th class="p-2.5 text-left">Login</th><th class="p-2.5 text-left">Logout</th></tr></thead><tbody id="l-body" class="divide-y"></tbody></table></div>
-
-    <div id="p-security" class="hidden grid md:grid-cols-2 gap-4">
-      <form id="pw-admin-form" class="card p-4 space-y-3">
-        <h3 class="font-black text-sm">Change Admin Password</h3>
-        <input id="pw-admin-new" type="password" required minlength="4" placeholder="New Admin Password" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-xs" />
-        <button class="w-full py-2.5 rounded-xl brand-grad text-white text-xs font-extrabold">Update Admin Password</button>
-      </form>
-      <form id="pw-op-form" class="card p-4 space-y-3">
-        <h3 class="font-black text-sm">Change / Add Operator Password</h3>
-        <input id="pw-op-user" required placeholder="Operator Username (e.g. OP1 or OP3)" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-xs" />
-        <input id="pw-op-name" placeholder="Operator Display Name (if new)" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-xs" />
-        <input id="pw-op-new" type="password" required minlength="4" placeholder="New Operator Password" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-xs" />
-        <button class="w-full py-2.5 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Save Operator Password</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- Operator -->
-  <section id="view-op" class="hidden max-w-3xl mx-auto w-full p-4 sm:p-6 space-y-4">
-    <div class="card p-4 flex flex-wrap gap-3 items-end">
-      <select id="op-st" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 text-xs font-bold bg-white"></select>
-      <button id="btn-start" class="px-5 py-2.5 rounded-xl brand-grad text-white text-xs font-extrabold">Start Test</button>
-    </div>
-    <div id="quiz-box" class="hidden card p-5 space-y-3"></div>
-    <div id="rep-box" class="hidden card p-5 space-y-3"></div>
-  </section>
-
   <script>
-    (() => {
-      const FALLBACK_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="#1d4ed8"/><text x="60" y="70" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">LOGO</text></svg>');
-      let role = 'operator', data = null, quiz = { list: [], idx: 0, ans: {}, stId: '' };
+    let currentRole = "admin";
+    let currentUser = null;
+    let portalData = null;
 
-      const toast = (m) => { const d = document.createElement('div'); d.className = 'bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow'; d.textContent = m; document.getElementById('toast').appendChild(d); setTimeout(() => d.remove(), 2500); };
-      const applyBrand = (b) => {
-        const src = (b?.logo_url ? `${b.logo_url}?v=${encodeURIComponent(b.updated_at || '')}` : FALLBACK_LOGO);
-        ['hdr-logo', 'login-logo'].forEach((id) => { const el = document.getElementById(id); el.onerror = () => { el.src = FALLBACK_LOGO; }; el.src = src; });
-        document.getElementById('hdr-company').textContent = document.getElementById('login-company').textContent = b?.company_name || 'UNO MINDA';
-        document.getElementById('hdr-tag').textContent = document.getElementById('login-tag').textContent = b?.tagline || 'Skill Evaluation & Matrix Portal';
-      };
+    function applyBranding(b) {
+      if (!b) return;
+      const name = b.company_name || "UNO MINDA";
+      const tag = b.tagline || "Skill Evaluation & Matrix Portal";
+      document.title = `${name} — Portal`;
+      document.getElementById("loginCompany").textContent = name;
+      document.getElementById("loginTagline").textContent = tag;
+      document.getElementById("topCompany").textContent = name;
+      document.getElementById("brandName").value = name;
+      document.getElementById("brandTagline").value = tag;
+      document.getElementById("brandUrl").value = b.logo_url || "";
 
-      const loadBranding = async () => { const r = await fetch('/api/branding'); applyBrand(await r.json()); };
-      const show = (id) => { ['view-login', 'view-admin', 'view-op'].forEach((v) => document.getElementById(v).classList.toggle('hidden', v !== id)); document.getElementById('hdr').classList.toggle('hidden', id === 'view-login'); };
+      const html = b.logo_url
+        ? `<img src="${b.logo_url}?t=${encodeURIComponent(b.updated_at || Date.now())}" alt="Logo" />`
+        : "LOGO";
+      document.getElementById("loginLogoBox").innerHTML = html;
+      document.getElementById("topLogoBox").innerHTML = html;
+    }
 
-      const setMode = (m) => { role = m; document.getElementById('tab-op').className = m === 'operator' ? 'py-2 rounded-lg text-xs font-extrabold bg-blue-700 text-white' : 'py-2 rounded-lg text-xs font-extrabold text-slate-700'; document.getElementById('tab-ad').className = m === 'admin' ? 'py-2 rounded-lg text-xs font-extrabold bg-blue-700 text-white' : 'py-2 rounded-lg text-xs font-extrabold text-slate-700'; };
-      document.getElementById('tab-op').onclick = () => setMode('operator');
-      document.getElementById('tab-ad').onclick = () => setMode('admin');
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById("roleOperator").classList.toggle("active", role === "operator");
+      document.getElementById("roleAdmin").classList.toggle("active", role === "admin");
+      const u = document.getElementById("loginUsername");
+      const p = document.getElementById("loginPassword");
+      if (role === "admin") {
+        if (!u.value || u.value.startsWith("OP")) u.value = "admin";
+        if (!p.value || p.value === "1234") p.value = "admin";
+      } else {
+        if (u.value === "admin") u.value = "OP1";
+        if (p.value === "admin") p.value = "1234";
+      }
+    }
 
-      document.getElementById('login-form').onsubmit = async (e) => {
-        e.preventDefault();
-        const res = await fetch('/api/auth/login', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ role, username: l_user.value.trim(), emp_id: l_emp.value.trim().toUpperCase(), password: l_pass.value })
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Signing In...";
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            role: currentRole,
+            username: document.getElementById("loginUsername").value.trim(),
+            emp_id: document.getElementById("loginEmpId").value.trim(),
+            password: document.getElementById("loginPassword").value
+          })
         });
-        const j = await res.json();
-        if (!res.ok) return toast(j.error || 'Login failed');
-        await loadPortal(j.user.role);
-      };
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || "Login failed";
+          return;
+        }
+        currentUser = data.user;
+        await showPortal();
+      } catch (err) {
+        errEl.textContent = "Network/Server error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    }
 
-      document.getElementById('btn-logout').onclick = async () => { await fetch('/api/auth/logout', { method: 'POST' }); await loadBranding(); show('view-login'); };
+    async function handleLogout() {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      currentUser = null;
+      document.getElementById("portalView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      await loadPublicBranding();
+    }
 
-      const loadPortal = async (uRole) => {
-        const res = await fetch('/api/portal-data');
-        data = await res.json();
-        applyBrand(data.branding);
-        const isAdmin = uRole === 'admin';
-        document.getElementById('btn-brand').classList.toggle('hidden', !isAdmin);
-        if (isAdmin) { show('view-admin'); renderAdmin(); }
-        else { show('view-op'); renderOp(); }
-      };
+    function buildTabs() {
+      const bar = document.getElementById("tabsBar");
+      const tabs = currentUser.role === "admin"
+        ? [
+            ["branding", "Logo & Name"],
+            ["passwords", "Passwords"],
+            ["setup", "Lines / Stations / Qs"],
+            ["matrix", "Matrix"],
+            ["reports", "Reports"],
+            ["logs", "Login Logs"]
+          ]
+        : [
+            ["quiz", "Quiz"],
+            ["reports", "My Reports"]
+          ];
 
-      const renderAdmin = () => {
-        const sts = data.stations;
-        document.getElementById('m-head').innerHTML = `<tr><th class="p-2.5 text-left">Operator</th>${sts.map((s) => `<th class="p-2.5">${s.num}</th>`).join('')}</tr>`;
-        document.getElementById('m-body').innerHTML = data.operators.map((o) => `<tr><td class="p-2.5 font-bold">${o.name}</td>${sts.map((s) => `<td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-extrabold">${data.matrix[o.id]?.[s.id] || 'L0'}</span></td>`).join('')}</tr>`).join('');
-        document.getElementById('q-st').innerHTML = sts.map((s) => `<option value="${s.id}">${s.num} - ${s.name}</option>`).join('');
-        document.getElementById('q-list').innerHTML = data.questions.map((q) => `<div class="card p-3 text-xs space-y-1.5"><div class="font-bold">${q.text}</div>${q.img ? `<img src="${q.img}" class="h-16 rounded border object-contain" />` : ''}</div>`).join('');
-        document.getElementById('r-body').innerHTML = data.results.map((r) => `<tr><td class="p-2.5 font-mono">${r.id}</td><td class="p-2.5 font-bold text-blue-800">${r.empId}</td><td class="p-2.5">${r.opName}</td><td class="p-2.5">${r.stName}</td><td class="p-2.5 font-bold">${r.pct}%</td><td class="p-2.5">${r.level}</td></tr>`).join('');
-        document.getElementById('l-body').innerHTML = data.login_logs.map((l) => `<tr><td class="p-2.5 uppercase font-bold">${l.role}</td><td class="p-2.5">${l.username}</td><td class="p-2.5 font-bold">${l.emp_id}</td><td class="p-2.5">${l.date_str}</td><td class="p-2.5 text-emerald-700">${l.login_time}</td><td class="p-2.5 text-rose-700">${l.logout_time || 'Active'}</td></tr>`).join('');
-      };
+      bar.innerHTML = tabs.map(([id, label], idx) =>
+        `<button type="button" class="tab ${idx === 0 ? "active" : ""}" data-tab="${id}" onclick="switchTab('${id}')">${label}</button>`
+      ).join("");
+      switchTab(tabs[0][0]);
+    }
 
-      document.querySelectorAll('.atab').forEach((b) => b.onclick = () => {
-        const t = b.dataset.t;
-        document.querySelectorAll('.atab').forEach((x) => x.className = x === b ? 'atab px-4 py-2 rounded-xl text-xs font-extrabold brand-grad text-white' : 'atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700');
-        ['matrix', 'setup', 'reports', 'logs', 'security'].forEach((p) => document.getElementById('p-' + p).classList.toggle('hidden', p !== t));
+    function switchTab(tabId) {
+      document.querySelectorAll("#tabsBar .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      ["branding", "passwords", "setup", "matrix", "quiz", "reports", "logs"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tabId);
       });
+    }
 
-      document.getElementById('btn-brand').onclick = () => { b_name.value = data.branding.company_name; b_tag.value = data.branding.tagline; document.getElementById('brand-modal').classList.remove('hidden'); };
-      document.getElementById('brand-close').onclick = () => document.getElementById('brand-modal').classList.add('hidden');
-      document.getElementById('brand-form').onsubmit = async (e) => {
-        e.preventDefault();
-        const res = await fetch('/api/admin/branding', { method: 'POST', body: new FormData(e.target) });
-        if (!res.ok) return toast('Upload failed');
-        document.getElementById('brand-modal').classList.add('hidden');
-        await loadPortal('admin');
-        toast('Logo & branding updated globally');
-      };
+    async function showPortal() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("portalView").classList.remove("hidden");
+      document.getElementById("userMeta").textContent =
+        `${currentUser.display_name} (${currentUser.role.toUpperCase()}) • Emp ID: ${currentUser.emp_id}`;
+      buildTabs();
+      await refreshPortalData();
+    }
 
-      document.getElementById('q-form').onsubmit = async (e) => {
-        e.preventDefault();
-        const fd = new FormData();
-        fd.append('station_id', q_st.value);
-        fd.append('text', q_text.value.trim());
-        fd.append('opts_json', JSON.stringify([q_o0.value, q_o1.value, q_o2.value, q_o3.value]));
-        fd.append('ans', q_ans.value);
-        if (q_img.files[0]) fd.append('img_file', q_img.files[0]);
-        const res = await fetch('/api/admin/questions', { method: 'POST', body: fd });
-        if (res.ok) { e.target.reset(); await loadPortal('admin'); toast('Question saved'); }
-      };
+    async function refreshPortalData() {
+      const res = await fetch("/api/portal-data", { credentials: "same-origin" });
+      if (!res.ok) return;
+      portalData = await res.json();
+      applyBranding(portalData.branding);
+      populateSelects();
+      renderMatrix();
+      renderQuizQuestions();
+      renderReports();
+      renderLogs();
+    }
 
-      document.getElementById('pw-admin-form').onsubmit = async (e) => {
-        e.preventDefault();
-        const res = await fetch('/api/admin/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target_role: 'admin', new_password: pw_admin_new.value }) });
-        if (res.ok) { e.target.reset(); toast('Admin password updated'); }
-      };
-      document.getElementById('pw-op-form').onsubmit = async (e) => {
-        e.preventDefault();
-        const res = await fetch('/api/admin/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target_role: 'operator', target_username: pw_op_user.value.trim(), display_name: pw_op_name.value.trim(), new_password: pw_op_new.value }) });
-        if (res.ok) { e.target.reset(); await loadPortal('admin'); toast('Operator password saved'); }
-      };
+    function populateSelects() {
+      const lines = portalData.lines || [];
+      const stations = portalData.stations || [];
+      const ops = portalData.operators || [];
 
-      const renderOp = () => { document.getElementById('op-st').innerHTML = data.stations.map((s) => `<option value="${s.id}">${s.num} - ${s.name}</option>`).join(''); };
-      document.getElementById('btn-start').onclick = () => {
-        const stId = op_st.value;
-        const list = data.questions.filter((q) => q.stationId === stId);
-        quiz = { list: list.length ? list : data.questions, idx: 0, ans: {}, stId };
-        document.getElementById('rep-box').classList.add('hidden');
-        document.getElementById('quiz-box').classList.remove('hidden');
-        drawQuiz();
-      };
-      const drawQuiz = () => {
-        const q = quiz.list[quiz.idx];
-        const box = document.getElementById('quiz-box');
-        box.innerHTML = `<div class="text-xs font-extrabold text-blue-700">Q ${quiz.idx + 1}/${quiz.list.length}</div><div class="font-black text-base">${q.text}</div>${q.img ? `<img src="${q.img}" class="max-h-52 rounded-xl border object-contain" />` : ''}<div class="space-y-2">${q.opts.map((o, i) => `<button type="button" data-i="${i}" class="w-full text-left px-4 py-2.5 rounded-xl border-2 text-xs font-bold ${quiz.ans[q.id] === i ? 'bg-blue-700 text-white border-blue-700' : 'bg-white'}">${o}</button>`).join('')}</div><div class="flex justify-between pt-2"><button id="q-prev" class="px-4 py-2 rounded-xl border text-xs font-bold">Prev</button>${quiz.idx < quiz.list.length - 1 ? '<button id="q-next" class="px-4 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Next</button>' : '<button id="q-sub" class="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">Submit</button>'}</div>`;
-        box.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => { quiz.ans[q.id] = Number(b.dataset.i); drawQuiz(); });
-        box.querySelector('#q-prev').onclick = () => { if (quiz.idx > 0) { quiz.idx--; drawQuiz(); } };
-        if (box.querySelector('#q-next')) box.querySelector('#q-next').onclick = () => { quiz.idx++; drawQuiz(); };
-        if (box.querySelector('#q-sub')) box.querySelector('#q-sub').onclick = async () => {
-          const res = await fetch('/api/quiz/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ station_id: quiz.stId, answers: quiz.ans }) });
-          const j = await res.json();
-          box.classList.add('hidden');
-          const rb = document.getElementById('rep-box');
-          rb.classList.remove('hidden');
-          rb.innerHTML = `<div class="font-black text-lg">${data.branding.company_name} — ${j.report.id}</div><div class="text-xs font-bold">Emp ID: ${j.report.empId} | Score: ${j.report.pct}% | Level: ${j.report.level}</div>`;
-        };
-      };
+      document.getElementById("stationLineId").innerHTML = lines.map(l => `<option value="${l.id}">${l.code} - ${l.name}</option>`).join("");
+      const stOpts = stations.map(s => `<option value="${s.id}">${s.num} - ${s.name}</option>`).join("");
+      document.getElementById("qStationId").innerHTML = stOpts;
+      document.getElementById("mxStation").innerHTML = stOpts;
+      document.getElementById("quizStation").innerHTML = stOpts;
+      document.getElementById("mxOperator").innerHTML = ops.map(o => `<option value="${o.id}">${o.id} (${o.name})</option>`).join("");
+    }
 
-      (async () => {
-        await loadBranding();
-        const me = await (await fetch('/api/auth/me')).json();
-        if (me.user) await loadPortal(me.user.role);
-        else show('view-login');
-      })();
+    function renderMatrix() {
+      if (currentUser.role !== "admin") return;
+      const stations = portalData.stations || [];
+      const ops = portalData.operators || [];
+      const matrix = portalData.matrix || {};
+      let html = "<table><thead><tr><th>Operator</th>" + stations.map(s => `<th>${s.num}</th>`).join("") + "</tr></thead><tbody>";
+      html += ops.map(o => {
+        const row = matrix[o.id] || {};
+        return "<tr><td>" + o.id + "</td>" + stations.map(s => `<td><span class="badge">${row[s.id] || "-"}</span></td>`).join("") + "</tr>";
+      }).join("");
+      html += "</tbody></table>";
+      document.getElementById("matrixTableWrap").innerHTML = html;
+    }
+
+    function renderQuizQuestions() {
+      const wrap = document.getElementById("quizQuestionsWrap");
+      if (!portalData || currentUser.role === "admin") return;
+      const stId = document.getElementById("quizStation").value;
+      let qs = (portalData.questions || []).filter(q => q.stationId === stId);
+      if (!qs.length) qs = portalData.questions || [];
+      wrap.innerHTML = qs.map(q => `
+        <div class="card" style="box-shadow:none; border:1px solid #e2e8f0;">
+          <div style="font-weight:700; margin-bottom:8px;">${q.text}</div>
+          ${q.img ? `<img src="${q.img}" style="max-width:220px; border-radius:8px; margin-bottom:8px;" />` : ""}
+          ${q.opts.map((opt, i) => `
+            <label class="opt-row">
+              <input type="radio" name="q_${q.id}" value="${i}" required />
+              <span>${opt}</span>
+            </label>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function renderReports() {
+      const rows = portalData.results || [];
+      document.getElementById("reportsBody").innerHTML = rows.map(r =>
+        `<tr><td>${r.id}</td><td>${r.empId}</td><td>${r.opName}</td><td>${r.stName}</td><td>${r.pct}%</td><td><span class="badge">${r.level}</span></td><td>${r.date}</td></tr>`
+      ).join("") || `<tr><td colspan="7">No reports yet</td></tr>`;
+    }
+
+    function renderLogs() {
+      const rows = portalData.login_logs || [];
+      document.getElementById("logsBody").innerHTML = rows.map(l =>
+        `<tr><td>${l.role}</td><td>${l.username}</td><td>${l.emp_id}</td><td>${l.date_str}</td><td>${l.login_time}</td><td>${l.logout_time || "Active"}</td><td>${l.report_file}</td></tr>`
+      ).join("") || `<tr><td colspan="7">No logs yet</td></tr>`;
+    }
+
+    async function saveBranding(e) {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append("company_name", document.getElementById("brandName").value);
+      fd.append("tagline", document.getElementById("brandTagline").value);
+      fd.append("logo_url", document.getElementById("brandUrl").value);
+      const file = document.getElementById("brandFile").files[0];
+      if (file) fd.append("logo_file", file);
+      const res = await fetch("/api/admin/branding", { method: "POST", body: fd, credentials: "same-origin" });
+      const data = await res.json();
+      document.getElementById("brandMsg").textContent = res.ok ? "Branding saved!" : (data.error || "Error");
+      if (res.ok) applyBranding(data);
+    }
+
+    function togglePwUser() {
+      const isOp = document.getElementById("pwRole").value === "operator";
+      document.getElementById("pwUserWrap").classList.toggle("hidden", !isOp);
+    }
+
+    async function savePassword(e) {
+      e.preventDefault();
+      const res = await fetch("/api/admin/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          target_role: document.getElementById("pwRole").value,
+          target_username: document.getElementById("pwUsername").value.trim(),
+          display_name: document.getElementById("pwDisplayName").value.trim(),
+          new_password: document.getElementById("pwNew").value
+        })
+      });
+      const data = await res.json();
+      document.getElementById("pwMsg").textContent = res.ok ? "Password updated!" : (data.error || "Error");
+      if (res.ok) document.getElementById("pwNew").value = "";
+    }
+
+    async function addLine(e) {
+      e.preventDefault();
+      await fetch("/api/admin/lines", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ code: document.getElementById("lineCode").value, name: document.getElementById("lineName").value })
+      });
+      document.getElementById("lineCode").value = "";
+      document.getElementById("lineName").value = "";
+      await refreshPortalData();
+    }
+
+    async function addStation(e) {
+      e.preventDefault();
+      await fetch("/api/admin/stations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          line_id: document.getElementById("stationLineId").value,
+          num: document.getElementById("stationNum").value,
+          name: document.getElementById("stationName").value
+        })
+      });
+      document.getElementById("stationNum").value = "";
+      document.getElementById("stationName").value = "";
+      await refreshPortalData();
+    }
+
+    async function addQuestion(e) {
+      e.preventDefault();
+      const opts = [
+        document.getElementById("opt0").value.trim(),
+        document.getElementById("opt1").value.trim(),
+        document.getElementById("opt2").value.trim(),
+        document.getElementById("opt3").value.trim()
+      ];
+      const fd = new FormData();
+      fd.append("station_id", document.getElementById("qStationId").value);
+      fd.append("text", document.getElementById("qText").value.trim());
+      fd.append("opts_json", JSON.stringify(opts));
+      fd.append("ans", document.getElementById("qAns").value);
+      const file = document.getElementById("qImg").files[0];
+      if (file) fd.append("img_file", file);
+      const res = await fetch("/api/admin/questions", { method: "POST", body: fd, credentials: "same-origin" });
+      document.getElementById("qMsg").textContent = res.ok ? "Question added!" : "Failed to add question";
+      if (res.ok) {
+        document.getElementById("questionForm").reset();
+        await refreshPortalData();
+      }
+    }
+
+    async function saveMatrix(e) {
+      e.preventDefault();
+      await fetch("/api/admin/matrix", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          operator_id: document.getElementById("mxOperator").value,
+          station_id: document.getElementById("mxStation").value,
+          level: document.getElementById("mxLevel").value
+        })
+      });
+      await refreshPortalData();
+    }
+
+    async function submitQuiz(e) {
+      e.preventDefault();
+      const stId = document.getElementById("quizStation").value;
+      const answers = {};
+      document.querySelectorAll("#quizQuestionsWrap input[type='radio']:checked").forEach(r => {
+        const qid = r.name.replace("q_", "");
+        answers[qid] = Number(r.value);
+      });
+      const res = await fetch("/api/quiz/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ station_id: stId, answers })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("quizResultBox").textContent =
+          `Submitted! Score: ${data.report.pct}% • Level: ${data.report.level}`;
+        await refreshPortalData();
+      }
+    }
+
+    async function loadPublicBranding() {
+      try {
+        const res = await fetch("/api/branding");
+        if (res.ok) applyBranding(await res.json());
+      } catch (_) {}
+    }
+
+    (async function init() {
+      await loadPublicBranding();
+      try {
+        const res = await fetch("/api/auth/me", { credentials: "same-origin" });
+        const data = await res.json();
+        if (data && data.user) {
+          currentUser = data.user;
+          await showPortal();
+        }
+      } catch (_) {}
     })();
   </script>
 </body>

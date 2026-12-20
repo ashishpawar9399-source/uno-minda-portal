@@ -1,1 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Skill Evaluation & Matrix Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    html, body { font-family: "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; background: #eff6ff; color: #0f172a; }
+    .brand-grad { background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 60%, #0284c7 100%); }
+    .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 1.25rem; box-shadow: 0 12px 30px -12px rgba(15,23,42,.16); }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="min-h-dvh flex flex-col">
+  <div id="toast" class="no-print fixed bottom-4 right-4 z-50 space-y-2"></div>
 
+  <!-- Brand Modal (Admin Only) -->
+  <div id="brand-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <form id="brand-form" class="card max-w-md w-full p-5 space-y-3" enctype="multipart/form-data">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-black text-base">Global Company Branding</h3>
+        <button type="button" id="brand-close" class="text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <input name="company_name" id="b-name" required placeholder="Company Name" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-sm font-bold" />
+      <input name="tagline" id="b-tag" required placeholder="Tagline" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-sm font-semibold" />
+      <input type="file" name="logo_file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-blue-700 file:text-white file:font-bold" />
+      <button class="w-full py-2.5 rounded-xl brand-grad text-white text-xs font-extrabold">Save for All Devices</button>
+    </form>
+  </div>
+
+  <!-- Header -->
+  <header id="hdr" class="no-print hidden sticky top-0 z-40 bg-white border-b-2 border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="hdr-logo" src="" alt="Logo" class="h-10 w-10 rounded-xl object-contain bg-slate-50 border p-1 shrink-0" />
+        <div class="truncate">
+          <div id="hdr-company" class="font-black text-sm truncate">UNO MINDA</div>
+          <div id="hdr-tag" class="text-[11px] text-blue-700 font-semibold truncate">Skill Evaluation &amp; Matrix Portal</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-brand" type="button" class="hidden px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Logo &amp; Name</button>
+        <button id="btn-logout" type="button" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <section id="view-login" class="min-h-dvh flex items-center justify-center p-4 brand-grad">
+    <div class="card w-full max-w-md p-6 sm:p-7 space-y-5">
+      <div class="flex flex-col items-center text-center gap-2.5">
+        <div class="w-28 h-28 rounded-2xl bg-slate-50 border-2 border-slate-200 flex items-center justify-center p-2">
+          <img id="login-logo" src="" alt="Logo" class="max-h-full max-w-full object-contain" />
+        </div>
+        <h1 id="login-company" class="font-black text-2xl uppercase tracking-wide">UNO MINDA</h1>
+        <p id="login-tag" class="text-xs font-bold text-blue-700">Skill Evaluation &amp; Matrix Portal</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+        <button id="tab-op" type="button" class="py-2 rounded-lg text-xs font-extrabold bg-blue-700 text-white">Operator</button>
+        <button id="tab-ad" type="button" class="py-2 rounded-lg text-xs font-extrabold text-slate-700">Admin</button>
+      </div>
+
+      <form id="login-form" class="space-y-3">
+        <input id="l-user" required placeholder="Username" class="w-full px-4 py-2.5 rounded-xl border-2 text-sm font-semibold" />
+        <input id="l-emp" required placeholder="Employee ID" class="w-full px-4 py-2.5 rounded-xl border-2 text-sm font-semibold" />
+        <input id="l-pass" type="password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border-2 text-sm font-semibold" />
+        <button class="w-full py-3 rounded-xl brand-grad text-white text-sm font-black">Sign In</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin -->
+  <section id="view-admin" class="hidden max-w-7xl mx-auto w-full p-4 sm:p-6 space-y-4">
+    <div class="flex flex-wrap gap-2 card p-2">
+      <button data-t="matrix" class="atab px-4 py-2 rounded-xl text-xs font-extrabold brand-grad text-white">Matrix</button>
+      <button data-t="setup" class="atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700">Lines &amp; Questions</button>
+      <button data-t="reports" class="atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700">Reports</button>
+      <button data-t="logs" class="atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700">Login Logs</button>
+      <button data-t="security" class="atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700">Passwords</button>
+    </div>
+
+    <div id="p-matrix" class="card p-4 overflow-x-auto"><table class="w-full text-xs"><thead id="m-head" class="brand-grad text-white"></thead><tbody id="m-body" class="divide-y"></tbody></table></div>
+
+    <div id="p-setup" class="hidden grid md:grid-cols-2 gap-4">
+      <form id="q-form" class="card p-4 space-y-2.5" enctype="multipart/form-data">
+        <h3 class="font-black text-sm">Add Question (Server Image)</h3>
+        <select id="q-st" class="w-full px-3 py-2 rounded-xl border-2 text-xs font-bold bg-white"></select>
+        <input id="q-text" required placeholder="Question" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
+        <input type="file" id="q-img" accept="image/*" class="w-full text-xs" />
+        <input id="q-o0" required placeholder="Option A" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
+        <input id="q-o1" required placeholder="Option B" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
+        <input id="q-o2" required placeholder="Option C" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
+        <input id="q-o3" required placeholder="Option D" class="w-full px-3 py-2 rounded-xl border-2 text-xs" />
+        <select id="q-ans" class="w-full px-3 py-2 rounded-xl border-2 text-xs bg-white"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+        <button class="w-full py-2.5 rounded-xl brand-grad text-white text-xs font-extrabold">Save Question</button>
+      </form>
+      <div id="q-list" class="space-y-2"></div>
+    </div>
+
+    <div id="p-reports" class="hidden card p-4 overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-900 text-white"><tr><th class="p-2.5 text-left">ID</th><th class="p-2.5 text-left">Emp ID</th><th class="p-2.5 text-left">Operator</th><th class="p-2.5 text-left">Station</th><th class="p-2.5 text-left">Score</th><th class="p-2.5 text-left">Level</th></tr></thead><tbody id="r-body" class="divide-y"></tbody></table></div>
+
+    <div id="p-logs" class="hidden card p-4 overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-900 text-white"><tr><th class="p-2.5 text-left">Role</th><th class="p-2.5 text-left">User</th><th class="p-2.5 text-left">Emp ID</th><th class="p-2.5 text-left">Date</th><th class="p-2.5 text-left">Login</th><th class="p-2.5 text-left">Logout</th></tr></thead><tbody id="l-body" class="divide-y"></tbody></table></div>
+
+    <div id="p-security" class="hidden grid md:grid-cols-2 gap-4">
+      <form id="pw-admin-form" class="card p-4 space-y-3">
+        <h3 class="font-black text-sm">Change Admin Password</h3>
+        <input id="pw-admin-new" type="password" required minlength="4" placeholder="New Admin Password" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-xs" />
+        <button class="w-full py-2.5 rounded-xl brand-grad text-white text-xs font-extrabold">Update Admin Password</button>
+      </form>
+      <form id="pw-op-form" class="card p-4 space-y-3">
+        <h3 class="font-black text-sm">Change / Add Operator Password</h3>
+        <input id="pw-op-user" required placeholder="Operator Username (e.g. OP1 or OP3)" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-xs" />
+        <input id="pw-op-name" placeholder="Operator Display Name (if new)" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-xs" />
+        <input id="pw-op-new" type="password" required minlength="4" placeholder="New Operator Password" class="w-full px-3.5 py-2.5 rounded-xl border-2 text-xs" />
+        <button class="w-full py-2.5 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Save Operator Password</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Operator -->
+  <section id="view-op" class="hidden max-w-3xl mx-auto w-full p-4 sm:p-6 space-y-4">
+    <div class="card p-4 flex flex-wrap gap-3 items-end">
+      <select id="op-st" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 text-xs font-bold bg-white"></select>
+      <button id="btn-start" class="px-5 py-2.5 rounded-xl brand-grad text-white text-xs font-extrabold">Start Test</button>
+    </div>
+    <div id="quiz-box" class="hidden card p-5 space-y-3"></div>
+    <div id="rep-box" class="hidden card p-5 space-y-3"></div>
+  </section>
+
+  <script>
+    (() => {
+      const FALLBACK_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="22" fill="#1d4ed8"/><text x="60" y="70" font-size="24" font-weight="900" fill="#fff" text-anchor="middle">LOGO</text></svg>');
+      let role = 'operator', data = null, quiz = { list: [], idx: 0, ans: {}, stId: '' };
+
+      const toast = (m) => { const d = document.createElement('div'); d.className = 'bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow'; d.textContent = m; document.getElementById('toast').appendChild(d); setTimeout(() => d.remove(), 2500); };
+      const applyBrand = (b) => {
+        const src = (b?.logo_url ? `${b.logo_url}?v=${encodeURIComponent(b.updated_at || '')}` : FALLBACK_LOGO);
+        ['hdr-logo', 'login-logo'].forEach((id) => { const el = document.getElementById(id); el.onerror = () => { el.src = FALLBACK_LOGO; }; el.src = src; });
+        document.getElementById('hdr-company').textContent = document.getElementById('login-company').textContent = b?.company_name || 'UNO MINDA';
+        document.getElementById('hdr-tag').textContent = document.getElementById('login-tag').textContent = b?.tagline || 'Skill Evaluation & Matrix Portal';
+      };
+
+      const loadBranding = async () => { const r = await fetch('/api/branding'); applyBrand(await r.json()); };
+      const show = (id) => { ['view-login', 'view-admin', 'view-op'].forEach((v) => document.getElementById(v).classList.toggle('hidden', v !== id)); document.getElementById('hdr').classList.toggle('hidden', id === 'view-login'); };
+
+      const setMode = (m) => { role = m; document.getElementById('tab-op').className = m === 'operator' ? 'py-2 rounded-lg text-xs font-extrabold bg-blue-700 text-white' : 'py-2 rounded-lg text-xs font-extrabold text-slate-700'; document.getElementById('tab-ad').className = m === 'admin' ? 'py-2 rounded-lg text-xs font-extrabold bg-blue-700 text-white' : 'py-2 rounded-lg text-xs font-extrabold text-slate-700'; };
+      document.getElementById('tab-op').onclick = () => setMode('operator');
+      document.getElementById('tab-ad').onclick = () => setMode('admin');
+
+      document.getElementById('login-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role, username: l_user.value.trim(), emp_id: l_emp.value.trim().toUpperCase(), password: l_pass.value })
+        });
+        const j = await res.json();
+        if (!res.ok) return toast(j.error || 'Login failed');
+        await loadPortal(j.user.role);
+      };
+
+      document.getElementById('btn-logout').onclick = async () => { await fetch('/api/auth/logout', { method: 'POST' }); await loadBranding(); show('view-login'); };
+
+      const loadPortal = async (uRole) => {
+        const res = await fetch('/api/portal-data');
+        data = await res.json();
+        applyBrand(data.branding);
+        const isAdmin = uRole === 'admin';
+        document.getElementById('btn-brand').classList.toggle('hidden', !isAdmin);
+        if (isAdmin) { show('view-admin'); renderAdmin(); }
+        else { show('view-op'); renderOp(); }
+      };
+
+      const renderAdmin = () => {
+        const sts = data.stations;
+        document.getElementById('m-head').innerHTML = `<tr><th class="p-2.5 text-left">Operator</th>${sts.map((s) => `<th class="p-2.5">${s.num}</th>`).join('')}</tr>`;
+        document.getElementById('m-body').innerHTML = data.operators.map((o) => `<tr><td class="p-2.5 font-bold">${o.name}</td>${sts.map((s) => `<td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-extrabold">${data.matrix[o.id]?.[s.id] || 'L0'}</span></td>`).join('')}</tr>`).join('');
+        document.getElementById('q-st').innerHTML = sts.map((s) => `<option value="${s.id}">${s.num} - ${s.name}</option>`).join('');
+        document.getElementById('q-list').innerHTML = data.questions.map((q) => `<div class="card p-3 text-xs space-y-1.5"><div class="font-bold">${q.text}</div>${q.img ? `<img src="${q.img}" class="h-16 rounded border object-contain" />` : ''}</div>`).join('');
+        document.getElementById('r-body').innerHTML = data.results.map((r) => `<tr><td class="p-2.5 font-mono">${r.id}</td><td class="p-2.5 font-bold text-blue-800">${r.empId}</td><td class="p-2.5">${r.opName}</td><td class="p-2.5">${r.stName}</td><td class="p-2.5 font-bold">${r.pct}%</td><td class="p-2.5">${r.level}</td></tr>`).join('');
+        document.getElementById('l-body').innerHTML = data.login_logs.map((l) => `<tr><td class="p-2.5 uppercase font-bold">${l.role}</td><td class="p-2.5">${l.username}</td><td class="p-2.5 font-bold">${l.emp_id}</td><td class="p-2.5">${l.date_str}</td><td class="p-2.5 text-emerald-700">${l.login_time}</td><td class="p-2.5 text-rose-700">${l.logout_time || 'Active'}</td></tr>`).join('');
+      };
+
+      document.querySelectorAll('.atab').forEach((b) => b.onclick = () => {
+        const t = b.dataset.t;
+        document.querySelectorAll('.atab').forEach((x) => x.className = x === b ? 'atab px-4 py-2 rounded-xl text-xs font-extrabold brand-grad text-white' : 'atab px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700');
+        ['matrix', 'setup', 'reports', 'logs', 'security'].forEach((p) => document.getElementById('p-' + p).classList.toggle('hidden', p !== t));
+      });
+
+      document.getElementById('btn-brand').onclick = () => { b_name.value = data.branding.company_name; b_tag.value = data.branding.tagline; document.getElementById('brand-modal').classList.remove('hidden'); };
+      document.getElementById('brand-close').onclick = () => document.getElementById('brand-modal').classList.add('hidden');
+      document.getElementById('brand-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/admin/branding', { method: 'POST', body: new FormData(e.target) });
+        if (!res.ok) return toast('Upload failed');
+        document.getElementById('brand-modal').classList.add('hidden');
+        await loadPortal('admin');
+        toast('Logo & branding updated globally');
+      };
+
+      document.getElementById('q-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData();
+        fd.append('station_id', q_st.value);
+        fd.append('text', q_text.value.trim());
+        fd.append('opts_json', JSON.stringify([q_o0.value, q_o1.value, q_o2.value, q_o3.value]));
+        fd.append('ans', q_ans.value);
+        if (q_img.files[0]) fd.append('img_file', q_img.files[0]);
+        const res = await fetch('/api/admin/questions', { method: 'POST', body: fd });
+        if (res.ok) { e.target.reset(); await loadPortal('admin'); toast('Question saved'); }
+      };
+
+      document.getElementById('pw-admin-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/admin/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target_role: 'admin', new_password: pw_admin_new.value }) });
+        if (res.ok) { e.target.reset(); toast('Admin password updated'); }
+      };
+      document.getElementById('pw-op-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/admin/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target_role: 'operator', target_username: pw_op_user.value.trim(), display_name: pw_op_name.value.trim(), new_password: pw_op_new.value }) });
+        if (res.ok) { e.target.reset(); await loadPortal('admin'); toast('Operator password saved'); }
+      };
+
+      const renderOp = () => { document.getElementById('op-st').innerHTML = data.stations.map((s) => `<option value="${s.id}">${s.num} - ${s.name}</option>`).join(''); };
+      document.getElementById('btn-start').onclick = () => {
+        const stId = op_st.value;
+        const list = data.questions.filter((q) => q.stationId === stId);
+        quiz = { list: list.length ? list : data.questions, idx: 0, ans: {}, stId };
+        document.getElementById('rep-box').classList.add('hidden');
+        document.getElementById('quiz-box').classList.remove('hidden');
+        drawQuiz();
+      };
+      const drawQuiz = () => {
+        const q = quiz.list[quiz.idx];
+        const box = document.getElementById('quiz-box');
+        box.innerHTML = `<div class="text-xs font-extrabold text-blue-700">Q ${quiz.idx + 1}/${quiz.list.length}</div><div class="font-black text-base">${q.text}</div>${q.img ? `<img src="${q.img}" class="max-h-52 rounded-xl border object-contain" />` : ''}<div class="space-y-2">${q.opts.map((o, i) => `<button type="button" data-i="${i}" class="w-full text-left px-4 py-2.5 rounded-xl border-2 text-xs font-bold ${quiz.ans[q.id] === i ? 'bg-blue-700 text-white border-blue-700' : 'bg-white'}">${o}</button>`).join('')}</div><div class="flex justify-between pt-2"><button id="q-prev" class="px-4 py-2 rounded-xl border text-xs font-bold">Prev</button>${quiz.idx < quiz.list.length - 1 ? '<button id="q-next" class="px-4 py-2 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Next</button>' : '<button id="q-sub" class="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">Submit</button>'}</div>`;
+        box.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => { quiz.ans[q.id] = Number(b.dataset.i); drawQuiz(); });
+        box.querySelector('#q-prev').onclick = () => { if (quiz.idx > 0) { quiz.idx--; drawQuiz(); } };
+        if (box.querySelector('#q-next')) box.querySelector('#q-next').onclick = () => { quiz.idx++; drawQuiz(); };
+        if (box.querySelector('#q-sub')) box.querySelector('#q-sub').onclick = async () => {
+          const res = await fetch('/api/quiz/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ station_id: quiz.stId, answers: quiz.ans }) });
+          const j = await res.json();
+          box.classList.add('hidden');
+          const rb = document.getElementById('rep-box');
+          rb.classList.remove('hidden');
+          rb.innerHTML = `<div class="font-black text-lg">${data.branding.company_name} — ${j.report.id}</div><div class="text-xs font-bold">Emp ID: ${j.report.empId} | Score: ${j.report.pct}% | Level: ${j.report.level}</div>`;
+        };
+      };
+
+      (async () => {
+        await loadBranding();
+        const me = await (await fetch('/api/auth/me')).json();
+        if (me.user) await loadPortal(me.user.role);
+        else show('view-login');
+      })();
+    })();
+  </script>
+</body>
+</html>
